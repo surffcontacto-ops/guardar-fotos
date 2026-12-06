@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Carruseles · Guardar en Fotos</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--fg:#14161c;--muted:#5f6573;--line:#e1e4ea;--accent:#ff2c55;--ok:#1f9d55;--okbg:#e3f5ea;--orange:#fe6b1c;--obg:#fff1e8}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1015;--card:#171a21;--fg:#eef0f4;--muted:#9aa1ae;--line:#2a2f3a;--accent:#ff4a6e;--ok:#5fd393;--okbg:#16301f;--orange:#ff8a4a;--obg:#2b1a10}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 48px max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
+h1{margin:4px 0 0;font-size:28px;font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-weight:700;font-size:14px}
+.tabs button small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.tabs button[aria-selected=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.prog{font-weight:700}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ok)}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px}
+li.done{opacity:.5}
+.top{display:flex;gap:12px;align-items:center}
+.num{font-weight:700;font-size:20px;min-width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--bg)}
+.prod{font-weight:700;flex:1;min-width:0;overflow-wrap:anywhere}
+.strip{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.strip img{height:190px;width:auto;border-radius:8px;flex:none;background:var(--line)}
+.btns{display:grid;grid-template-columns:1fr auto;gap:8px}
+button{font:inherit;cursor:pointer}
+.save{font-weight:800;font-size:17px;padding:15px;border-radius:12px;border:0;background:var(--accent);color:#fff}
+.save:disabled{opacity:.6}
+.up{font-weight:700;padding:14px 16px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--fg)}
+.up[aria-pressed=true]{border-color:var(--ok);color:var(--ok);background:var(--okbg)}
+.etq{border:1px solid var(--orange);background:var(--obg);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.etq p{margin:0;flex:1;font-weight:800}
+.etq button{font-weight:700;font-size:14px;padding:9px 12px;border-radius:10px;border:2px solid var(--orange);background:var(--card);color:var(--fg)}
+.ia{padding:8px 10px;border-radius:10px;background:#d61f3a;color:#fff;font-weight:700;font-size:14px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--muted)}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:9;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.viewer[hidden]{display:none}
+.vh{display:flex;gap:12px;align-items:center;padding:12px 16px;color:#fff}.vh p{margin:0;flex:1;font-size:14px}
+.vh button{background:#fff;color:#111;border:0;border-radius:10px;padding:10px 14px;font-weight:800}
+.vb{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 16px 24px}
+.vb img{width:min(92vw,520px);border-radius:10px;-webkit-touch-callout:default}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+    <h1>Guardar en Fotos</h1>
+    <select id="dia" aria-label="Día"></select>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-c="itsenzoooooo">Jorge<small>@itsenzoooooo</small></button>
+    <button role="tab" data-c="celiadescuentoss">Pigu<small>@celiadescuentoss</small></button>
+    <button role="tab" data-c="loreofertas8">Los dos<small>@loreofertas8</small></button>
+  </nav>
+  <div id="prog" hidden><div class="prog"><span id="nS">0</span> de <span id="nT">0</span> subidos</div><div class="bar"><i id="bf"></i></div></div>
+  <main id="lista"><div class="empty">Cargando…</div></main>
+</div>
+<div class="viewer" id="viewer" hidden>
+  <div class="vh"><p><b>Mantén pulsada cada foto → «Guardar en Fotos»</b><br>Van en orden.</p><button id="vclose">Cerrar</button></div>
+  <div class="vb" id="vb"></div>
+</div>
+<script>
+const C=["itsenzoooooo","celiadescuentoss","loreofertas8"];
+let rows=[],dia=null,cuenta=localStorage.getItem("cuenta");if(!C.includes(cuenta))cuenta=C[0];
+const $=s=>document.querySelector(s);
+const subidos=new Set(JSON.parse(localStorage.getItem("subidos")||"[]"));
+const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+const cache=new Map(); // id -> Promise<File[]>
+
+// Descarga las fotos de un carrusel como archivos (mismo dominio, así iOS deja compartirlas).
+function filesDe(r){
+  if(!cache.has(r.id)){
+    cache.set(r.id,Promise.all(r.fotos.map(async(u,i)=>{
+      const res=await fetch(u);if(!res.ok)throw new Error("foto "+(i+1));
+      const b=await res.blob();const ext=(b.type.split("/")[1]||"jpg").replace("jpeg","jpg");
+      return new File([b],String(i+1).padStart(2,"0")+"-"+r.id+"."+ext,{type:b.type||"image/jpeg"});
+    })).catch(e=>{cache.delete(r.id);throw e}));
+  }
+  return cache.get(r.id);
+}
+
+async function guardar(r,btn){
+  const label="Guardar en Fotos ("+r.fotos.length+")";
+  btn.disabled=true;btn.textContent="Preparando…";
+  let files;
+  try{files=await filesDe(r)}catch(e){btn.disabled=false;btn.textContent="Error, pulsa otra vez";return}
+  btn.disabled=false;
+  if(!(navigator.canShare&&navigator.canShare({files}))){abrirVisor(r.fotos);btn.textContent=label;return}
+  try{
+    await navigator.share({files});
+    btn.textContent="✓ Guardadas";setTimeout(()=>btn.textContent=label,3000);
+  }catch(e){
+    if(e.name==="NotAllowedError"){btn.textContent="Listo: pulsa otra vez";}  // iOS pide un toque nuevo si tardó en descargar
+    else btn.textContent=label; // cancelado
+  }
+}
+
+function abrirVisor(fotos){const vb=$("#vb");vb.innerHTML="";fotos.forEach((u,i)=>{const im=new Image();im.src=u;im.alt="Foto "+(i+1);vb.appendChild(im)});$("#viewer").hidden=false;vb.scrollTop=0}
+$("#vclose").onclick=()=>$("#viewer").hidden=true;
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const r=rows.find(x=>x.id===e.target.dataset.id);if(r)filesDe(r).catch(()=>{});io.unobserve(e.target)}}),{rootMargin:"400px"});
+
+function render(){
+  const dias=[...new Set(rows.map(r=>r.fecha))].sort().reverse();
+  if(!dias.includes(dia))dia=dias[0];
+  const sel=$("#dia");sel.innerHTML="";dias.forEach(d=>{const o=new Option(fmt(d),d,false,d===dia);sel.add(o)});
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.c===cuenta));
+  const hoy=rows.filter(r=>r.fecha===dia&&(C.includes(r.cuenta)?r.cuenta:C[0])===cuenta).sort((a,b)=>(subidos.has(a.id)-subidos.has(b.id))||(a.orden||0)-(b.orden||0));
+  const L=$("#lista");L.innerHTML="";
+  if(!hoy.length){$("#prog").hidden=true;L.innerHTML='<div class="empty">No hay carruseles de esta cuenta este día.</div>';return}
+  const s=hoy.filter(r=>subidos.has(r.id)).length;$("#prog").hidden=false;$("#nS").textContent=s;$("#nT").textContent=hoy.length;$("#bf").style.width=100*s/hoy.length+"%";
+  const ol=document.createElement("ol");
+  hoy.forEach(r=>{
+    const li=document.createElement("li");li.dataset.id=r.id;if(subidos.has(r.id))li.className="done";
+    li.innerHTML='<div class="top"><div class="num"></div><div class="prod"></div></div><div class="ia" hidden>⚠️ Al subir, activa «Contenido generado por IA»</div><div class="strip"></div><div class="etq"><p></p><button>Copiar etiqueta</button></div><div class="btns"><button class="save"></button><button class="up"></button></div>';
+    li.querySelector(".num").textContent=r.orden||"";li.querySelector(".prod").textContent=r.producto||"Carrusel";
+    if(r.ia)li.querySelector(".ia").hidden=false;
+    const st=li.querySelector(".strip");r.fotos.forEach((u,i)=>{const im=new Image();im.src=u;im.loading="lazy";im.alt="Foto "+(i+1);im.onclick=()=>abrirVisor(r.fotos);st.appendChild(im)});
+    const ep=li.querySelector(".etq p"),eb=li.querySelector(".etq button");
+    if(r.etiqueta){ep.textContent=r.etiqueta;eb.onclick=async()=>{try{await navigator.clipboard.writeText(r.etiqueta);eb.textContent="✓ Copiada"}catch(e){eb.textContent="Mantén pulsado"}setTimeout(()=>eb.textContent="Copiar etiqueta",2000)}}else li.querySelector(".etq").hidden=true;
+    const sv=li.querySelector(".save");sv.textContent="Guardar en Fotos ("+r.fotos.length+")";sv.onclick=()=>guardar(r,sv);
+    const up=li.querySelector(".up"),on=subidos.has(r.id);up.setAttribute("aria-pressed",on);up.textContent=on?"✓ Subido":"Subido";
+    up.onclick=()=>{subidos.has(r.id)?subidos.delete(r.id):subidos.add(r.id);localStorage.setItem("subidos",JSON.stringify([...subidos]));render()};
+    ol.appendChild(li);io.observe(li);
+  });
+  L.appendChild(ol);
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{cuenta=b.dataset.c;localStorage.setItem("cuenta",cuenta);render()});
+$("#dia").onchange=e=>{dia=e.target.value;render()};
+fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{rows=d.rows||[];render()}).catch(()=>{$("#lista").innerHTML='<div class="empty">No se pudo cargar. Recarga la página.</div>'});
+</script>
+</body>
+</html>
