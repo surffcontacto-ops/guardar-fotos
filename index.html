@@ -38,6 +38,13 @@ button{font:inherit;cursor:pointer}
 .etq{border:1px solid var(--orange);background:var(--obg);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center}
 .etq p{margin:0;flex:1;font-weight:800}
 .etq button{font-weight:700;font-size:14px;padding:9px 12px;border-radius:10px;border:2px solid var(--orange);background:var(--card);color:var(--fg)}
+.box{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.box .l{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.box p{margin:0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.box .av{color:#d61f3a;font-weight:600}
+.box .bb{display:flex;flex-wrap:wrap;gap:8px}
+.box button,.box a{font:inherit;font-weight:700;font-size:14px;padding:9px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none}
+.orig{font-size:12px;color:var(--muted)}.orig a{color:var(--muted)}
 .ia{padding:8px 10px;border-radius:10px;background:#d61f3a;color:#fff;font-weight:700;font-size:14px}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--muted)}
 .viewer{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:9;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
@@ -102,6 +109,8 @@ async function guardar(r,btn){
   }
 }
 
+async function copiar(t,b,lab){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const x=document.createElement("textarea");x.value=t;x.style.position="fixed";x.style.opacity="0";document.body.appendChild(x);x.select();x.setSelectionRange(0,99999);ok=document.execCommand("copy");x.remove()}catch(e){}}
+  b.textContent=ok?"✓ Copiado":"Mantén pulsado el texto";setTimeout(()=>b.textContent=lab,2000)}
 function abrirVisor(fotos){const vb=$("#vb");vb.innerHTML="";fotos.forEach((u,i)=>{const im=new Image();im.src=u;im.alt="Foto "+(i+1);vb.appendChild(im)});$("#viewer").hidden=false;vb.scrollTop=0}
 $("#vclose").onclick=()=>$("#viewer").hidden=true;
 
@@ -119,12 +128,18 @@ function render(){
   const ol=document.createElement("ol");
   hoy.forEach(r=>{
     const li=document.createElement("li");li.dataset.id=r.id;if(subidos.has(r.id))li.className="done";
-    li.innerHTML='<div class="top"><div class="num"></div><div class="prod"></div></div><div class="ia" hidden>⚠️ Al subir, activa «Contenido generado por IA»</div><div class="strip"></div><div class="etq"><p></p><button>Copiar etiqueta</button></div><div class="btns"><button class="save"></button><button class="up"></button></div>';
+    li.innerHTML='<div class="top"><div class="num"></div><div class="prod"></div></div><div class="ia" hidden>⚠️ Al subir, activa «Contenido generado por IA»</div><div class="strip"></div><div class="box desc" hidden><div class="l">📝 Descripción</div><p></p><div class="bb"><button>Copiar descripción</button></div></div><div class="etq"><p></p><button>Copiar etiqueta</button></div><div class="box ficha" hidden><div class="l">🛒 Producto en TikTok Shop</div><p class="fn"></p><p class="av" hidden></p><div class="bb"><a class="fo" target="_blank" rel="noopener" hidden>Abrir ficha ↗</a><button class="fc">Copiar nombre</button></div></div><div class="btns"><button class="save"></button><button class="up"></button></div><div class="orig" hidden>Original: <a target="_blank" rel="noopener">ver en TikTok ↗</a></div>';
     li.querySelector(".num").textContent=r.orden||"";li.querySelector(".prod").textContent=r.producto||"Carrusel";
     if(r.ia)li.querySelector(".ia").hidden=false;
     const st=li.querySelector(".strip");r.fotos.forEach((u,i)=>{const im=new Image();im.src=u;im.loading="lazy";im.alt="Foto "+(i+1);im.onclick=()=>abrirVisor(r.fotos);st.appendChild(im)});
     const ep=li.querySelector(".etq p"),eb=li.querySelector(".etq button");
-    if(r.etiqueta){ep.textContent=r.etiqueta;eb.onclick=async()=>{try{await navigator.clipboard.writeText(r.etiqueta);eb.textContent="✓ Copiada"}catch(e){eb.textContent="Mantén pulsado"}setTimeout(()=>eb.textContent="Copiar etiqueta",2000)}}else li.querySelector(".etq").hidden=true;
+    if(r.etiqueta){ep.textContent=r.etiqueta;eb.onclick=()=>copiar(r.etiqueta,eb,"Copiar etiqueta")}else li.querySelector(".etq").hidden=true;
+    if(r.descripcion){const d=li.querySelector(".desc");d.hidden=false;d.querySelector("p").textContent=r.descripcion;const b=d.querySelector("button");b.onclick=()=>copiar(r.descripcion,b,"Copiar descripción")}
+    if(r.ficha||r.aviso){const f=li.querySelector(".ficha");f.hidden=false;const fn=f.querySelector(".fn");fn.textContent=r.ficha+(r.precio?" · "+r.precio:"");if(!r.ficha)fn.hidden=true;
+      if(r.aviso){const a=f.querySelector(".av");a.hidden=false;a.textContent="⚠️ "+r.aviso}
+      if(/^https:\/\//.test(r.ficha_url)){const o=f.querySelector(".fo");o.hidden=false;o.href=r.ficha_url}
+      const fc=f.querySelector(".fc");if(r.ficha)fc.onclick=()=>copiar(r.ficha,fc,"Copiar nombre");else fc.hidden=true}
+    if(/^https:\/\//.test(r.link)){const o=li.querySelector(".orig");o.hidden=false;o.querySelector("a").href=r.link}
     const sv=li.querySelector(".save");sv.textContent="Guardar en Fotos ("+r.fotos.length+")";sv.onclick=()=>guardar(r,sv);
     const up=li.querySelector(".up"),on=subidos.has(r.id);up.setAttribute("aria-pressed",on);up.textContent=on?"✓ Subido":"Subido";
     up.onclick=()=>{subidos.has(r.id)?subidos.delete(r.id):subidos.add(r.id);localStorage.setItem("subidos",JSON.stringify([...subidos]));render()};
