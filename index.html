@@ -94,6 +94,14 @@ function filesDe(r){
   return cache.get(r.id);
 }
 
+async function guardarVideo(u,btn){
+  const label="Guardar vídeo para foto animada";btn.disabled=true;btn.textContent="Preparando…";
+  let f;try{const b=await (await fetch(u)).blob();f=new File([b],"foto-animada.mp4",{type:"video/mp4"})}catch(e){btn.disabled=false;btn.textContent="Error, pulsa otra vez";return}
+  btn.disabled=false;
+  if(!(navigator.canShare&&navigator.canShare({files:[f]}))){location.href=u;btn.textContent=label;return}
+  try{await navigator.share({files:[f]});btn.textContent="✓ Guardado";setTimeout(()=>btn.textContent=label,3000)}
+  catch(e){btn.textContent=e.name==="NotAllowedError"?"Listo: pulsa otra vez":label}
+}
 async function guardar(r,btn){
   const label="Guardar en Fotos ("+r.fotos.length+")";
   btn.disabled=true;btn.textContent="Preparando…";
@@ -129,10 +137,10 @@ function render(){
   const ol=document.createElement("ol");
   hoy.forEach(r=>{
     const li=document.createElement("li");li.dataset.id=r.id;if(subidos.has(r.id))li.className="done";
-    li.innerHTML='<div class="top"><div class="num"></div><div class="prod"></div></div><div class="gifb" hidden>🎞️ La 1.ª foto es un GIF: en TikTok ponla la primera y se moverá</div><div class="ia" hidden>⚠️ Al subir, activa «Contenido generado por IA»</div><div class="strip"></div><div class="box desc" hidden><div class="l">📝 Descripción</div><p></p><div class="bb"><button>Copiar descripción</button></div></div><div class="etq"><p></p><button>Copiar etiqueta</button></div><div class="box ficha" hidden><div class="l">🛒 Producto en TikTok Shop</div><p class="fn"></p><p class="av" hidden></p><div class="bb"><a class="fo" target="_blank" rel="noopener" hidden>Abrir ficha ↗</a><button class="fc">Copiar nombre</button></div></div><div class="btns"><button class="save"></button><button class="up"></button></div><div class="orig" hidden>Original: <a target="_blank" rel="noopener">ver en TikTok ↗</a></div>';
+    li.innerHTML='<div class="top"><div class="num"></div><div class="prod"></div></div><div class="gifb" hidden>🎞️ La 1.ª foto es animada. Para que TikTok la coja como «foto animada»: guarda este vídeo, ábrelo en intoLive → «Guardar como Live Photo» y ponla la 1.ª.<div class="bb"><button class="vid">Guardar vídeo para foto animada</button></div></div><div class="ia" hidden>⚠️ Al subir, activa «Contenido generado por IA»</div><div class="strip"></div><div class="box desc" hidden><div class="l">📝 Descripción</div><p></p><div class="bb"><button>Copiar descripción</button></div></div><div class="etq"><p></p><button>Copiar etiqueta</button></div><div class="box ficha" hidden><div class="l">🛒 Producto en TikTok Shop</div><p class="fn"></p><p class="av" hidden></p><div class="bb"><a class="fo" target="_blank" rel="noopener" hidden>Abrir ficha ↗</a><button class="fc">Copiar nombre</button></div></div><div class="btns"><button class="save"></button><button class="up"></button></div><div class="orig" hidden>Original: <a target="_blank" rel="noopener">ver en TikTok ↗</a></div>';
     li.querySelector(".num").textContent=r.orden||"";li.querySelector(".prod").textContent=r.producto||"Carrusel";
     if(r.ia)li.querySelector(".ia").hidden=false;
-    if(r.gif)li.querySelector(".gifb").hidden=false;
+    if(r.gif){li.querySelector(".gifb").hidden=false;const vb=li.querySelector(".vid");if(r.video)vb.onclick=()=>guardarVideo(r.video,vb);else vb.hidden=true}
     const st=li.querySelector(".strip");r.fotos.forEach((u,i)=>{const im=new Image();im.src=u;im.loading="lazy";im.alt="Foto "+(i+1);im.onclick=()=>abrirVisor(r.fotos);st.appendChild(im)});
     const ep=li.querySelector(".etq p"),eb=li.querySelector(".etq button");
     if(r.etiqueta){ep.textContent=r.etiqueta;eb.onclick=()=>copiar(r.etiqueta,eb,"Copiar etiqueta")}else li.querySelector(".etq").hidden=true;
